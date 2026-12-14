@@ -1,0 +1,162 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>小六壬 · 九神</title>
+<style>
+*{box-sizing:border-box;font-family:"Noto Sans TC",sans-serif;margin:0;padding:0;}
+body{background:#222629;padding:16px;max-width:480px;margin:0 auto;}
+.container{background:#343a40;padding:20px;border-radius:16px;box-shadow:0 4px 16px #00000060;}
+h2{text-align:center;color:#ffd700;margin-bottom:20px;}
+input{width:100%;padding:14px;margin:10px 0;border:none;border-radius:10px;font-size:17px;}
+button{width:100%;padding:15px;background:#b8860b;color:white;border:none;border-radius:10px;font-size:19px;font-weight:bold;cursor:pointer;margin-top:8px;}
+#result{margin-top:20px;padding:18px;border-radius:12px;font-size:16px;line-height:2;white-space:pre-line;}
+.tabBtn{display:inline-block;width:32%;padding:12px;margin-bottom:12px;border:none;border-radius:8px;background:#495057;color:white;font-size:14px;cursor:pointer;}
+.tabBtn.active{background:#b8860b;}
+#historyBox{margin-top:16px;padding:14px;background:#212529;border-radius:12px;color:#fff;font-size:15px;line-height:1.8;}
+.donateBox{margin-top:16px;padding:16px;background:#443322;border-radius:12px;color:#fff;text-align:center;}
+.qr-img{max-width:100%;width:280px;border-radius:12px;margin:12px 0;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>🔮 小六壬 · 九神</h2>
+<button class="tabBtn active" onclick="showPage('main')">起課</button>
+<button class="tabBtn" onclick="showPage('history')">📜 歷史</button>
+<button class="tabBtn" onclick="showPage('donate')">💛 隨喜</button>
+
+<div id="mainPage">
+<input type="number" id="a" placeholder="第一個數">
+<input type="number" id="b" placeholder="第二個數">
+<input type="number" id="c" placeholder="第三個數">
+<button onclick="calc()">起　課</button>
+<div id="result"></div>
+</div>
+
+<div id="historyPage" style="display:none;">
+<div id="historyBox"></div>
+<button onclick="clearHistory()" style="background:#dc3545;">🗑️ 清除全部記錄</button>
+</div>
+
+<div id="donatePage" style="display:none;">
+<div class="donateBox">
+<h3>💛 隨喜Donate</h3>
+<p>此App完全免費開放給所有人使用<br>
+若是您覺得有所幫助、心生歡喜<br>
+歡迎隨喜隨緣給予一點支持🙏</p>
+
+<img src="qr.png" alt="Touch 'n Go QR Code" class="qr-img">
+
+<p>🙏 隨緣隨喜，多少不拘</p>
+<p style="font-size:14px;color:#ddd;margin-top:10px;">
+   戶名：LIM CHENG HUAT<br>
+   掃描上方二維碼即可隨喜支持<br>
+   感謝您的善緣與鼓勵 🙏
+</p>
+</div>
+</div>
+</div>
+
+<script>
+let history = JSON.parse(localStorage.getItem('history'));
+if(history === null) history = [];
+renderHistory();
+
+function showPage(page){
+    document.querySelectorAll('.tabBtn').forEach(btn=>btn.classList.remove('active'));
+    if(page === 'main') document.querySelector('.tabBtn:nth-child(1)').classList.add('active');
+    if(page === 'history') document.querySelector('.tabBtn:nth-child(2)').classList.add('active');
+    if(page === 'donate') document.querySelector('.tabBtn:nth-child(3)').classList.add('active');
+    
+    document.getElementById('mainPage').style.display = 'none';
+    document.getElementById('historyPage').style.display = 'none';
+    document.getElementById('donatePage').style.display = 'none';
+    if(page === 'main') document.getElementById('mainPage').style.display = 'block';
+    if(page === 'history') document.getElementById('historyPage').style.display = 'block';
+    if(page === 'donate') document.getElementById('donatePage').style.display = 'block';
+}
+
+function renderHistory(){
+    let html = '';
+    if(history.length === 0){
+        html = '暫時還沒有任何起課記錄';
+    }else{
+        for(let i=0;i<history.length;i++){
+            html += `📌 ${history[i].time}｜${history[i].gua}\n`;
+        }
+    }
+    document.getElementById('historyBox').innerText = html;
+}
+
+function clearHistory(){
+    if(confirm('確定要清除全部記錄嗎？')){
+        history = [];
+        localStorage.setItem('history', JSON.stringify(history));
+        renderHistory();
+    }
+}
+
+function calc(){
+    let a=parseInt(document.getElementById('a').value);
+    let b=parseInt(document.getElementById('b').value);
+    let c=parseInt(document.getElementById('c').value);
+    
+    if(isNaN(a) || isNaN(b) || isNaN(c)){
+        document.getElementById('result').innerText = "請完整輸入三個數字！";
+        return;
+    }
+    
+    const jiushen = [
+        '大安','留連','速喜','赤口','小吉','空亡','病符','桃花','天德'
+    ];
+    const color = {
+        '大安':'#d1e7dd',
+        '留連':'#cfe2ff',
+        '速喜':'#fff3cd',
+        '赤口':'#f8d7da',
+        '小吉':'#e3f6f5',
+        '空亡':'#e2e3e5',
+        '病符':'#ffe4e6',
+        '桃花':'#ffd6e0',
+        '天德':'#f0f8ff'
+    };
+    const textColor = {
+        '大安':'#0f5132',
+        '留連':'#084298',
+        '速喜':'#664d03',
+        '赤口':'#842029',
+        '小吉':'#0f6c60',
+        '空亡':'#41464b',
+        '病符':'#721c24',
+        '桃花':'#800040',
+        '天德':'#002b5c'
+    };
+    const jieshi={
+        '大安':'【大安】\n⭐總斷：萬事平穩，靜守為吉，不宜妄動。\n💰求財：穩財可得，不可冒險投資。\n❤️感情：平穩安靜，不宜急於推進。\n🏥健康：身體安康，無大礙。\n🔍尋人：人在近處，安穩之處。',
+        '留連':'【留連】\n⭐總斷：事情反覆牽連，拖泥帶水，切忌心急。\n💰求財：財來財去，容易糾纏，不宜急著收錢。\n❤️感情：分分合合，牽扯不斷。\n🏥健康：慢性病、反覆發作。\n🔍尋人：來回走動，尚未遠去。',
+        '速喜':'【速喜】\n⭐總斷：喜事將至，消息來得快速。\n💰求財：短期可得財，喜事帶財。\n❤️感情：很快有好消息，相見之期近。\n🏥健康：轉好快，容易康復。\n🔍尋人：很快就有消息。',
+        '赤口':'【赤口】\n⭐總斷：口舌是非，爭執、破財，宜少言。\n💰求財：容易因口角破財，謹慎簽約。\n❤️感情：爭吵多，容易鬧翻。\n🏥健康：刀傷、發炎、火氣大。\n🔍尋人：因爭執而走。',
+        '小吉':'【小吉】\n⭐總斷：小事吉利，輕推可成，大謀則遲。\n💰求財：小財易得，大利難求。\n❤️感情：小小的甜蜜，適合慢慢相處。\n🏥健康：輕微，慢慢調養即可。\n🔍尋人：在不遠處，容易找到。',
+        '空亡':'【空亡】\n⭐總斷：所求容易落空，計畫多變，宜守。\n💰求財：投資容易虧，看似有財實則無。\n❤️感情：鏡花水月，容易一場空。\n🏥健康：虛症、心神空虛。\n🔍尋人：已經遠走，難以尋回。',
+        '病符':'【病符】\n⭐總斷：主病痛、煩惱、心神不寧。\n💰求財：因為生病、煩心事耗財。\n❤️感情：心中鬱結，容易悶悶不樂。\n🏥健康：最要注意，容易小病不斷。\n🔍尋人：可能身體不舒服而臥於某處。',
+        '桃花':'【桃花】\n⭐總斷：主姻緣、人緣、交際、歡樂。\n💰求財：靠人脈、交際得財。\n❤️感情：異性緣旺，但慎防糾葛爛桃花。\n🏥健康：縱欲、勞累，需節制。\n🔍尋人：外出交際、遊玩去了。',
+        '天德':'【天德】\n⭐總斷：逢凶化吉，暗中有貴人、福神化解。\n💰求財：遇難而解，絕處逢生。\n❤️感情：雖有阻礙，終得化解。\n🏥健康：重病亦有轉機，有救。\n🔍尋人：會被人所救，平安無事。'
+    };
+
+    let num=(a+b+c-1)%9;
+    let name=jiushen[num];
+    const box = document.getElementById('result');
+    box.style.background = color[name];
+    box.style.color = textColor[name];
+    box.innerText = jieshi[name];
+
+    let now = new Date();
+    let timeStr = now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate()+" "+now.getHours()+":"+String(now.getMinutes()).padStart(2,'0');
+    history.unshift({time:timeStr, gua:name});
+    localStorage.setItem('history', JSON.stringify(history));
+    renderHistory();
+}
+</script>
+</body>
+</html>
